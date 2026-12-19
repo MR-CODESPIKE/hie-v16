@@ -92,14 +92,20 @@ impl Bpe {
         let (mut vocab, mut ranks, mut specials) = (HashMap::new(), HashMap::new(), Vec::new());
         let mut section = "";
         for line in text.lines() {
-            if line.starts_with('#') {
-                section = match line {
-                    "#vocab" => "v",
-                    "#merges" => "m",
-                    "#special" => "s",
-                    _ => return Err(format!("unknown section {line}")),
-                };
-                continue;
+            match line {
+                "#vocab" => {
+                    section = "v";
+                    continue;
+                }
+                "#merges" => {
+                    section = "m";
+                    continue;
+                }
+                "#special" => {
+                    section = "s";
+                    continue;
+                }
+                _ => {}
             }
             match section {
                 "v" | "s" => {
@@ -260,5 +266,7 @@ mod tests {
         assert_eq!(ids.len(), 5);
         assert_eq!(ids[3], 258);
         assert_eq!(b.decode(&ids), "hi hix".replace("hi hix", "hi hix"));
+        let hash = b.encode("#");
+        assert_eq!(b.decode(&hash), "#");
     }
 }
